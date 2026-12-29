@@ -74,7 +74,3 @@ test("усі tools лише читають (змінюючи це, додайт�
   assert.equal(tools.length >= 3, true);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), []);
 });
-
-test("check_deploy відповідає", async () => {
-  assert.equal((await data("check_deploy", {})).message, "CI/CD працює");
-});

@@ -24,7 +24,7 @@
 1. Файл у `src/tools/` за зразком `find-patient.ts`; потрібні дані з API додайте в `types.ts`, `api.ts`, `mock.ts`.
 2. Додайте його в `src/tools/index.ts` і напишіть тест.
 3. `npm test`, потім `git push`. CI перевірить, Railway задеплоїть.
-4. Почніть новий чат у Claude та перевірте, що tool з'явився.
+4. У Claude відкрийте конектор Cliniccards → ⋯ → Disconnect, потім Connect. Без цього Claude показує старий список tools. Далі новий чат.
 
 ---
 
