@@ -82,3 +82,16 @@ test("list_doctors повертає лише ID та імена лікарів �
     { doctor_id: "22", name: "Ткаченко Олег" },
   ]);
 });
+
+test("план лікування: ID, етапи, фільтрація пацієнта і альтернатив", async () => {
+  const args = { patient_id: "1001", to: MONDAY };
+  const r = await data("patient_treatment_plan", args);
+  assert.equal(r.plans.length, 2);
+  assert.equal(r.plans[0].is_main, true);
+  assert.equal(r.plans[0].stages["5"], "Терапія");
+  assert.deepEqual(r.plans[0].items.map((i: any) => i.tooth), [26]);
+  assert.equal((await data("patient_treatment_plan", { ...args, plan_id: "72" })).plans.length, 1);
+  assert.equal((await call("patient_treatment_plan", { ...args, plan_id: "99" })).isError, true);
+  assert.deepEqual((await data("patient_treatment_plan", { patient_id: "1002" })).plans, []);
+  assert.equal((await call("patient_treatment_plan", { ...args, from: "2029-01-01" })).isError, true);
+});

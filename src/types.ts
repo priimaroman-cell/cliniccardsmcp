@@ -44,9 +44,51 @@ export interface ReservedBlock {
 }
 
 export interface ClinicApi {
+  planOwners(id: string): Promise<PlanOwner[]>;
+  plans(from: string, to: string): Promise<Plan[]>;
+  planItems(from: string, to: string): Promise<PlanItem[]>;
   patients(): Promise<Patient[]>;
   staff(): Promise<Staff[]>;
   visits(from: string, to: string): Promise<Visit[]>;
   shifts(from: string, to: string): Promise<Shift[]>;
   reserved(from: string, to: string): Promise<ReservedBlock[]>;
+}
+
+export type Id = string | number;
+export interface PlanOwner {
+  patient_id: Id;
+  plans: Id[] | null;
+  main_plans_id: Id | null;
+  date_created?: string;
+}
+export interface Plan {
+  plan_id: Id;
+  plan_name: string;
+  doctor_id?: Id;
+  date_created?: string;
+  date_edited?: string;
+  plan_total?: string;
+  plan_total_done?: string;
+  plan_discount?: string;
+  plan_total_with_discount?: string;
+  plan_total_done_with_discount?: string;
+  stages_list?: Record<string, string> | null;
+}
+export interface PlanItem {
+  patient_id: Id;
+  plan_id: Id;
+  stage_id: Id | null;
+  plan_item_id: Id;
+  name: string;
+  status: string;
+  zone?: string | null;
+  tooth?: number | null;
+  amount?: string;
+  price?: string;
+  discount?: string;
+  price_with_discount?: string;
+  paid?: string;
+  done_by?: string | null;
+  marked_done_date?: string | null;
+  date_invoiced?: string | null;
 }

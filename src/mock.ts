@@ -36,6 +36,24 @@ export class MockClinicApi implements ClinicApi {
   constructor(private base = today()) {}
 
   async patients() { return patients; }
+  async planOwners(id: string) {
+    if (!patients.some(p => p.patient_id === id)) return [];
+    return [{ patient_id: id, plans: id === "1001" ? [71, 72] : [], main_plans_id: id === "1001" ? "71" : null }];
+  }
+  async plans(from: string, to: string) {
+    if (from > this.base || to < this.base) return [];
+    return [
+      { plan_id: "71", plan_name: "Основний", stages_list: { "5": "Терапія" }, plan_total: "800" },
+      { plan_id: "72", plan_name: "Альтернатива", stages_list: null },
+    ];
+  }
+  async planItems(from: string, to: string) {
+    if (from > this.base || to < this.base) return [];
+    const item = { patient_id: "1001", plan_id: 71, stage_id: 5, plan_item_id: 1,
+      name: "Реставрація", tooth: 26, status: "NEW", price: "800" };
+    return [item, { ...item, patient_id: "1002", plan_item_id: 2, name: "Чужа робота" },
+      { ...item, plan_id: 99, plan_item_id: 3 }];
+  }
   async staff() { return staff; }
 
   async shifts(from: string, to: string): Promise<Shift[]> {
