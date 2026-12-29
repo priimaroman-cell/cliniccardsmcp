@@ -11,6 +11,7 @@ const patients: Patient[] = [
 ];
 
 const staff: Staff[] = [
+  { doctor_id: "33", lastname: "Тестова", firstname: "Ірина", role: "ADMIN" },
   { doctor_id: "11", lastname: "Бондар", firstname: "Наталія", role: "DOCTOR" },
   { doctor_id: "22", lastname: "Ткаченко", firstname: "Олег", role: "DOCTOR" },
 ];

@@ -74,3 +74,11 @@ test("усі tools лише читають (змінюючи це, додайт�
   assert.equal(tools.length >= 3, true);
   assert.deepEqual(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name), []);
 });
+
+test("list_doctors повертає лише ID та імена лікарів без адміністратора", async () => {
+  const result = await data("list_doctors", {});
+  assert.deepEqual(result.doctors, [
+    { doctor_id: "11", name: "Бондар Наталія" },
+    { doctor_id: "22", name: "Ткаченко Олег" },
+  ]);
+});
