@@ -1,4 +1,30 @@
-# Деплой: GitHub → CI → Railway → Claude
+# Деплой через GitHub, CI та Railway
+
+Для ChatGPT і Claude використовуйте окремі сервіси Railway з одного репозиторію.
+Рекомендовано приватний репозиторій. Ключі вводьте тільки у Variables відповідного сервісу.
+
+## ChatGPT через Secure MCP Tunnel
+
+1. У ChatGPT відкрийте **Plugins → + → Add custom MCP server** і перевірте наявність **Tunnel**.
+2. [Створіть тунель](https://platform.openai.com/settings/organization/tunnels) і збережіть його ID.
+   [Створіть runtime API-ключ](https://platform.openai.com/settings/organization/api-keys) з правами Tunnels Read і Use.
+3. У Railway виберіть **New Project → Deploy from GitHub repo → cliniccardsmcp**.
+   Залиште стандартну команду Dockerfile, увімкніть **Settings → Wait for CI**.
+   **Не створюйте публічний домен і не задавайте MCP_AUTH_TOKEN**.
+4. У **Variables** задайте CLINICCARDS_API_KEY=mock, PORT=5000, CONTROL_PLANE_API_KEY
+   (runtime ключ) і CONTROL_PLANE_TUNNEL_ID (ID тунелю). Застосуйте зміни.
+   Якщо бракує хоча б однієї змінної CONTROL_PLANE, запускається лише сервер.
+   За наявності обох і MCP_AUTH_TOKEN запуск блокується. Перевірте **Deployments** та стан тунелю.
+5. У формі ChatGPT введіть назву Cliniccards, виберіть **Tunnel**, вкажіть ID.
+   Виберіть автентифікацію **Без авторизації** тільки для цього тунелю до локального сервера.
+   Перегляньте попередження та створіть плагін. У новому чаті запитайте «Хто записаний на сьогодні?».
+   Звірте відповідь із тестовими даними src/mock.ts.
+6. Перевіряйте **Usage** у Railway щодня на старті. Тунель може підтримувати постійний трафік.
+   Оновлення інструментів описано в [кроці 6](docs/ADDING_TOOL.md).
+   Справжній ключ клініки використовуйте лише за згодою клініки, адже відповіді отримує OpenAI.
+
+# Claude через публічний домен і токен
+
 
 ## 1. Репозиторій
 Код має лежати в репозиторії GitHub, де ви **власник**: тоді ви самі можете дати Railway доступ.
