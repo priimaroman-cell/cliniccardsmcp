@@ -1,6 +1,6 @@
 # Cliniccards MCP
 
-Локальний MCP-сервер (TypeScript) для ChatGPT. Поки лише читання.
+MCP-сервер (TypeScript) для даних стоматологічної клініки з Cliniccards. Поки **лише читання**.
 
 | Tool | Що робить |
 |---|---|
@@ -8,61 +8,61 @@
 | `list_visits` | записи за період до 31 дня |
 | `find_free_slots` | вільний час лікарів на дату |
 
-## Запуск
+## Документація
 
-Потрібен Node.js 20.12 або новіший.
+| Що треба | Де читати |
+|---|---|
+| Запустити на своєму комп'ютері | цей файл, нижче |
+| Розгорнути в хмарі та підключити Claude | [DEPLOY.md](DEPLOY.md) |
+| Додати новий tool | [docs/ADDING_TOOL.md](docs/ADDING_TOOL.md) |
+| ChatGPT, власний VPS, STDIO | [docs/OTHER_SETUPS.md](docs/OTHER_SETUPS.md) |
+
+## Як це працює
+
+    git push → GitHub Actions (тести й збірка) → Railway (деплой) → Claude
+
+## Запуск на своєму комп'ютері
+
+Потрібен Node.js 20.12 або новіший. У папці проєкту:
 
 ```bash
-cd /Users/vova/Test/ClinicCardMCP
 npm install
+cp -n .env.example .env
 npm test
 npm start          # http://127.0.0.1:5000/mcp
 ```
 
-## Хмара та Claude
+## Налаштування (змінні оточення)
 
-Якщо задано `MCP_AUTH_TOKEN` (мінімум 32 символи), сервер приймає запити ззовні, але лише із заголовком
-`Authorization: Bearer <токен>`. Без нього працює тільки локально. Кроки для Railway: [DEPLOY.md](DEPLOY.md).
+| Змінна | Значення |
+|---|---|
+| `CLINICCARDS_API_KEY` | `mock` або порожньо: вигадані дані. Справжній ключ: робочий API |
+| `MCP_AUTH_TOKEN` | порожньо: сервер доступний лише локально. Задано (мінімум 32 символи): приймає запити ззовні із заголовком `Authorization: Bearer <токен>` |
+| `PORT` | порт, типово `5000` |
 
-## API-ключ
+Ключ Cliniccards: Налаштування → Інше → Налаштування закладу → API-ключ.
+Увага: генерація нового ключа вимикає старий.
 
-У `.env` зараз `CLINICCARDS_API_KEY=mock`: дані вигадані, запитів у Cliniccards немає.
-Коли буде ключ (Налаштування → Інше → Налаштування закладу → API-ключ), впишіть його замість `mock`
-і перезапустіть сервер. Увага: генерація нового ключа вимикає старий.
-
-## Підключення до ChatGPT через Secure MCP Tunnel (голос)
-
-1. Створіть тунель: https://platform.openai.com/settings/organization/tunnels (скопіюйте `tunnel_...`).
-2. Створіть runtime API-ключ OpenAI з правами Tunnels Read і Use:
-   https://platform.openai.com/settings/organization/api-keys
-3. У першому терміналі: `npm start`.
-4. У другому:
+Перевірити відповіді API (лише читання, друкує тільки кількість записів і назви полів):
 
 ```bash
-brew install openai/tools/tunnel-client
-export CONTROL_PLANE_API_KEY='ваш-ключ-OpenAI'
-tunnel-client run --control-plane.tunnel-id tunnel_... --mcp.server-url http://127.0.0.1:5000/mcp
+npm run check
 ```
 
-5. У ChatGPT: Plugins → + → Add custom MCP server → Connection: Tunnel → виберіть тунель.
-   Authentication: без авторизації.
-6. Спочатку перевірте текстом («Хто записаний на сьогодні?»), потім голосом (Live).
+## Структура
 
-Команди тунелю взяті з https://github.com/openai/tunnel-client і тут не перевірялись.
-Якщо щось не збігається: `tunnel-client help quickstart`.
-
-## Варіант без тунелю: десктопний застосунок ChatGPT (STDIO)
-
-Спершу `npm run build`, далі Settings → MCP servers → Add server → STDIO:
-
-- command: `node`
-- arguments: `/Users/vova/Test/ClinicCardMCP/dist/src/stdio.js`
-
-Чи працює такий сервер із голосовим режимом, не підтверджено.
+| Шлях | Що там |
+|---|---|
+| `src/tools/` | по одному файлу на tool, список у `index.ts` |
+| `src/api.ts`, `src/mock.ts`, `src/types.ts` | запити до Cliniccards, вигадані дані, типи |
+| `src/domain.ts` | пошук пацієнтів і розрахунок вільного часу |
+| `src/handler.ts`, `src/http.ts`, `src/stdio.ts` | HTTP (із перевіркою токена) та STDIO |
+| `test/` | тести |
 
 ## Обмеження
 
 - Вільний час рахується зі змін лікарів; свята й графік клініки окремо не перевіряються.
+- На сьогодні вільний час може включати вже минулі години.
 - Список пацієнтів кешується на 5 хвилин.
 - Відповіді Cliniccards не перевірялись на живому API: мок зроблений за прикладами з документації.
-- Дані пацієнтів із відповідей tools потрапляють в OpenAI. Погодьте це з клінікою перед справжнім ключем.
+- Дані пацієнтів із відповідей tools отримує AI-сервіс, до якого підключено сервер. Погодьте це з клінікою перед справжнім ключем.
