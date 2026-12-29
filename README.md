@@ -19,6 +19,11 @@ npm test
 npm start          # http://127.0.0.1:5000/mcp
 ```
 
+## Хмара та Claude
+
+Якщо задано `MCP_AUTH_TOKEN` (мінімум 32 символи), сервер приймає запити ззовні, але лише із заголовком
+`Authorization: Bearer <токен>`. Без нього працює тільки локально. Кроки для Railway: [DEPLOY.md](DEPLOY.md).
+
 ## API-ключ
 
 У `.env` зараз `CLINICCARDS_API_KEY=mock`: дані вигадані, запитів у Cliniccards немає.

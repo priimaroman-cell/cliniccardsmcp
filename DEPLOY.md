@@ -1,28 +1,30 @@
-# Хмара: GitHub → CI → Railway
+# Хмара: GitHub → CI → Railway → Claude
 
-## 1. GitHub (один раз, на Mac)
-Створіть на github.com порожній **приватний** репозиторій, потім:
+## 1. Токен (один раз, на Mac)
+Команда створює випадковий токен і кладе його в буфер обміну, не показуючи на екрані:
 
-    cd /Users/vova/Test/ClinicCardMCP
-    git init -b main
-    git add .
-    git status        # .env і cloud.env тут бути не повинно
-    git commit -m "Cliniccards MCP"
-    git remote add origin git@github.com:ВАШ_ЛОГІН/cliniccards-mcp.git
-    git push -u origin main
+    openssl rand -hex 32 | pbcopy
+
+Збережіть його в менеджері паролів. У код, чати та листи не вставляйте.
 
 ## 2. Railway (один раз)
-1. New Project → Deploy from GitHub repo → cliniccards-mcp.
-2. Variables: CLINICCARDS_API_KEY, CONTROL_PLANE_API_KEY, CONTROL_PLANE_TUNNEL_ID.
-3. Settings: регіон EU West (Amsterdam), увімкнути Wait for CI.
-4. **Не створюйте публічний домен** (Networking): сервер не має авторизації.
-5. Зупиніть локальний тунель на Mac. У логах Railway після запиту з ChatGPT має бути `POST /mcp → 200`.
+1. New Project → Deploy from GitHub repo → cliniccardsmcp.
+2. Variables: `MCP_AUTH_TOKEN` (токен із кроку 1), `CLINICCARDS_API_KEY` = `mock`.
+3. Settings: увімкнути Wait for CI.
+4. Settings → Networking → Generate Domain. Без `MCP_AUTH_TOKEN` сервер ззовні недоступний.
+
+## 3. Claude
+1. Додайте власний конектор з адресою `https://ВАШ-ДОМЕН.up.railway.app/mcp`.
+2. Заголовок запиту: `authorization`, значення `Bearer ` + токен (з пробілом після Bearer).
+3. У логах Railway після запиту має бути `POST /mcp → 200`. Статус 401 означає неправильний токен.
+
+Справжній ключ Cliniccards впишіть замість `mock` лише після згоди клініки.
 
 ## Новий tool
 1. Файл у `src/tools/` за зразком `find-patient.ts`; потрібні дані з API додайте в `types.ts`, `api.ts`, `mock.ts`.
 2. Додайте його в `src/tools/index.ts` і напишіть тест.
 3. `npm test`, потім `git push`. CI перевірить, Railway задеплоїть.
-4. У ChatGPT відкрийте плагін → Refresh → новий чат.
+4. Почніть новий чат у Claude та перевірте, що tool з'явився.
 
 ---
 
