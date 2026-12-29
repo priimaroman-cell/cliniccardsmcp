@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+cloud.env
+.DS_Store

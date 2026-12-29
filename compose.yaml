@@ -1,0 +1,24 @@
+# Сервер і тунель разом. Жодних відкритих портів: тунель сам з'єднується з OpenAI.
+services:
+  mcp:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    environment:
+      CLINICCARDS_API_KEY: ${CLINICCARDS_API_KEY:?впишіть у cloud.env}
+      PORT: "5000"
+      TZ: Europe/Kyiv
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  tunnel:
+    image: ghcr.io/openai/tunnel-client:${TUNNEL_CLIENT_VERSION:?впишіть у cloud.env}
+    restart: unless-stopped
+    depends_on: [mcp]
+    # Спільна мережа з mcp, тому сервер слухає лише 127.0.0.1
+    network_mode: "service:mcp"
+    environment:
+      CONTROL_PLANE_API_KEY: ${CONTROL_PLANE_API_KEY:?впишіть у cloud.env}
+      CONTROL_PLANE_TUNNEL_ID: ${CONTROL_PLANE_TUNNEL_ID:?впишіть у cloud.env}
+      MCP_SERVER_URL: http://127.0.0.1:5000/mcp
+    logging: *logs
