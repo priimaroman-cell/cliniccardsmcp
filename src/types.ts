@@ -44,6 +44,9 @@ export interface ReservedBlock {
 }
 
 export interface ClinicApi {
+  payments(from: string, to: string): Promise<Payment[]>;
+  expenses(from: string, to: string): Promise<Spending[]>;
+  desks(): Promise<Desk[]>;
   planOwners(id: string): Promise<PlanOwner[]>;
   plans(from: string, to: string): Promise<Plan[]>;
   planItems(from: string, to: string): Promise<PlanItem[]>;
@@ -91,4 +94,19 @@ export interface PlanItem {
   done_by?: string | null;
   marked_done_date?: string | null;
   date_invoiced?: string | null;
+}
+
+type Money = string | number;
+type Label = { id?: Id; name?: string } | string | null;
+export interface Desk { id: Id; currency?: string; name?: string }
+export interface Payment {
+  payment_id: Id; date: string; amount: Money; type: string;
+  subclinics_id?: Id | null; cash_desk_id?: Id | null; cash_desk?: Desk | null;
+  currency?: string; created_by?: string;
+}
+export interface Spending {
+  id: Id; date_issued: string; amount: Money; paid: Money; payment_status: string;
+  currency?: string; subclinic?: Label; supplier?: Label; created_by?: string;
+  spendings_category?: Label; spendings_subcategory?: Label;
+  payments?: { cash_desk_id: Id }[] | null;
 }

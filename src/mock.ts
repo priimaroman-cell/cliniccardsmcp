@@ -36,6 +36,25 @@ export class MockClinicApi implements ClinicApi {
   constructor(private base = today()) {}
 
   async patients() { return patients; }
+  async desks() { return [{ id: 1, name: "Каса", currency: "UAH" }]; }
+  async payments(from: string, to: string) {
+    return [
+      { payment_id: 1, date: this.base, amount: "100.10", type: "CASH", subclinics_id: 11, cash_desk_id: 1 },
+      { payment_id: 2, date: this.base, amount: "-0.20", type: "CASH", subclinics_id: 11, cash_desk_id: 1 },
+      { payment_id: 3, date: this.base, amount: 50, type: "CARD", subclinics_id: 22, currency: "EUR" },
+      { payment_id: 4, date: addDays(this.base, -1), amount: 50, type: "CARD", cash_desk_id: 1 },
+    ].filter(p => p.date >= from && p.date <= to);
+  }
+  async expenses(from: string, to: string) {
+    if (from > this.base || to < this.base) return [];
+    const fields = { date_issued: this.base, subclinic: { id: 11 }, spendings_category: { name: "Матеріали" },
+      payments: [{ cash_desk_id: 1 }] };
+    return [
+      { ...fields, id: 1, amount: "500", paid: "150", payment_status: "Partial" },
+      { ...fields, id: 2, amount: "-20", paid: "-20", payment_status: "Paid" },
+      { ...fields, id: 3, amount: "40", paid: 0, payment_status: "Unpaid", payments: [] },
+    ];
+  }
   async planOwners(id: string) {
     if (!patients.some(p => p.patient_id === id)) return [];
     return [{ patient_id: id, plans: id === "1001" ? [71, 72] : [], main_plans_id: id === "1001" ? "71" : null }];

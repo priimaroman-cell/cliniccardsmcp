@@ -95,3 +95,53 @@ test("план лікування: ID, етапи, фільтрація паці
   assert.deepEqual((await data("patient_treatment_plan", { patient_id: "1002" })).plans, []);
   assert.equal((await call("patient_treatment_plan", { ...args, from: "2029-01-01" })).isError, true);
 });
+
+test("оплати: окремі валюти, повернення, пагінація та зміна проти попереднього дня", async () => {
+  const r = await data("list_payments", { from: MONDAY, limit: 1, group_by: "method",
+    compare_from: "2030-01-06", compare_to: "2030-01-06" });
+  assert.equal(r.current.count, 3);
+  assert.equal(r.current.rows.length, 1);
+  assert.equal(r.current.next_offset, 1);
+  assert.equal(r.current.groups.length, 2);
+  assert.deepEqual(r.current.summary[0], { currency: "UAH", count: 2, positive: "100.10", negative: "-0.20", net: "99.90",
+    positive_count: 1, largest_positive: "100.10", average_positive: "100.10" });
+  assert.equal(r.current.summary[1].net, "50.00");
+  assert.equal(r.change[0].net_change, "49.90");
+  assert.equal(r.change[0].percent, 99.8);
+  assert.equal(r.change[1].percent, null);
+});
+
+test("витрати: часткова оплата, повернення і невизначена валюта", async () => {
+  const r = await data("list_expenses", { from: MONDAY, category: "матеріали", branch: "11", group_by: "category", period: "month" });
+  assert.equal(r.current.summary[0].net, "480.00");
+  assert.equal(r.current.summary[0].paid, "130.00");
+  assert.equal(r.current.summary[0].balance, "350.00");
+  assert.equal(r.current.summary[1].net, null);
+  assert.equal(r.current.groups[0].period, "2030-01");
+  assert.equal(r.current.groups[0].value, "Матеріали");
+  assert.equal(r.current.rows.length, 3);
+});
+
+test("річний звіт: фільтри, періоди й відсутність зайвих рядків", async () => {
+  const r = await data("list_payments", { from: "2030-01-01", to: "2030-12-31", period: "day", currency: "uah", limit: 0 });
+  assert.equal(r.current.summary[0].net, "149.90");
+  assert.equal(r.current.summary[0].average_positive, "75.05");
+  assert.equal(r.current.groups.length, 2);
+  assert.deepEqual(r.current.rows, []);
+  assert.equal((await call("list_expenses", { from: "2028-01-01", to: MONDAY })).isError, true);
+  assert.equal((await call("list_payments", { compare_to: MONDAY })).isError, true);
+});
+
+test("фінансові HTTP-запити використовують лише читання і правильні дати", async () => {
+  const urls: string[] = [];
+  const api = new HttpClinicApi("test", (async (url: URL, init: RequestInit) => {
+    assert.equal(init.method ?? "GET", "GET");
+    urls.push(url.pathname + url.search);
+    return Response.json({ result: "success", data: [] });
+  }) as typeof fetch);
+  await api.payments(MONDAY, MONDAY);
+  await api.expenses(MONDAY, MONDAY);
+  await api.desks();
+  assert.deepEqual(urls, ["/api/payments?from=2030-01-07&to=2030-01-07",
+    "/api/spendings?from=2030-01-07&to=2030-01-07", "/api/cash-desks"]);
+});

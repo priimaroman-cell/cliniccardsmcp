@@ -1,4 +1,4 @@
-import type { ClinicApi, PlanOwner, Plan, PlanItem, Patient, ReservedBlock, Shift, Staff, Visit } from "./types.js";
+import type { ClinicApi, Payment, Spending, Desk, PlanOwner, Plan, PlanItem, Patient, ReservedBlock, Shift, Staff, Visit } from "./types.js";
 
 const BASE = "https://cliniccards.com/api";
 
@@ -21,6 +21,9 @@ export class HttpClinicApi implements ClinicApi {
     return body.data ?? [];
   }
 
+  payments(from: string, to: string) { return this.get<Payment>("/payments", { from, to }); }
+  expenses(from: string, to: string) { return this.get<Spending>("/spendings", { from, to }); }
+  desks() { return this.get<Desk>("/cash-desks"); }
   planOwners(id: string) { return this.get<PlanOwner>('/patients/' + encodeURIComponent(id)); }
   plans(from: string, to: string) { return this.get<Plan>("/plans", { from, to }); }
   planItems(from: string, to: string) { return this.get<PlanItem>("/planItems/all", { from, to }); }
